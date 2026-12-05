@@ -124,6 +124,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 .sr-nudge{display:flex;align-items:center;gap:16px;margin-bottom:14px;font-size:18px;font-weight:700;color:var(--gold)}
 .big-arrow{flex:none;width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 rgba(255,200,61,.6);animation:bob 1.3s ease-in-out infinite, ring 2s ease-out infinite}
 .big-arrow svg{width:36px;height:36px}
+.hand{flex:none;width:76px;height:76px;display:block;animation:point 1.1s cubic-bezier(.45,0,.25,1) infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.hand svg{width:76px;height:76px;display:block}
+@keyframes point{0%,100%{transform:translateY(0)}50%{transform:translateY(14px)}}
+.hero-sample .sr-nudge{align-items:flex-end}
+@media (max-width:600px){.hand,.hand svg{width:64px;height:64px}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,200,61,.55)}100%{box-shadow:0 0 0 18px rgba(255,200,61,0)}}
 .sr-card{display:flex;align-items:center;gap:16px;width:100%;max-width:600px;text-align:left;background:#fff;color:var(--navy);border:3px solid var(--gold);border-radius:18px;padding:14px 18px 14px 14px;box-shadow:0 18px 40px rgba(0,0,0,.3);transition:transform .15s ease}
@@ -182,7 +187,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </ul>
       <div class="hero-call">
         <a class="btn btn-ghost js-call" href="tel:+17084537663">📞 Call 708.453.7663</a>
-        <span class="note">Licensed, bonded and insured in IL &middot; Insurance claim specialists</span>
+        <span class="note">Licensed, bonded and insured in IL &middot; Written itemized estimates</span>
       </div>
     </div>
 
@@ -227,7 +232,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div class="hero-sample">
       <div class="sr-nudge">
-        <span class="big-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 12l7 7 7-7"/></svg></span>
+        <span class="hand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="76" height="76" aria-hidden="true" focusable="false"><g transform="rotate(90 120 120)" fill="#FFFFFF" stroke="#111111" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"><rect x="96" y="100" width="82" height="30" rx="15"/><rect x="96" y="128" width="74" height="30" rx="15"/><rect x="96" y="156" width="62" height="30" rx="15"/><path d="M118 56 H62 Q18 56 18 102 V146 Q18 190 62 190 H124 V56 Z"/><rect x="98" y="58" width="128" height="32" rx="16"/><path d="M110 90 Q128 92 130 100" fill="none"/></g></svg></span>
         <span>See exactly what you get. Preview a real roof, gutter and siding inspection report.</span>
       </div>
       <button type="button" class="sr-card js-sample" data-loc="hero_card" aria-haspopup="dialog">
@@ -255,7 +260,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap trust-row">
     <div class="tb strong">⭐ Rated 4.8/5 on Google</div>
     <div class="tb">🛡️ Licensed, Bonded &amp; Insured in IL</div>
-    <div class="tb">📋 Insurance Claim Specialists</div>
+    <div class="tb">🧾 Written Itemized Estimates</div>
     <div class="tb"><b>OC</b>Owens Corning Preferred Contractor</div>
     <div class="tb"><b>GAF</b>GAF Certified Roofing Contractor</div>
     <div class="tb"><b>CT</b>CertainTeed Master Craftsman</div>
@@ -297,7 +302,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="vstack">
         <div class="vi"><div class="ic">📸</div><div><h3>Photo Documented Roof Inspection <span class="badge g">100% Free</span></h3><p>Roof slopes, flashing, vents, gutters, downspouts, siding, soffit, fascia, plus an attic and moisture check. Submit the form and you get this same level of photo detail on your own home at zero cost.</p></div></div>
         <div class="vi hl"><div class="ic">🧾</div><div><h3>Itemized Estimate Included <span class="badge">Also yours</span></h3><p>The sample shows the <b>inspection photos and condition notes</b>. Your request <b>also includes a complete, itemized repair or replacement estimate</b> written for your property, line by line, so there are no surprises.</p></div></div>
-        <div class="vi"><div class="ic">🤝</div><div><h3>No Pressure, Ever</h3><p>Keep the photos and the estimate. Use them to decide, to compare bids, or to file an insurance claim. It is your call.</p></div></div>
+        <div class="vi"><div class="ic">🤝</div><div><h3>No Pressure, Ever</h3><p>Keep the photos and the estimate. Use them to decide, to compare bids, or to plan your project. It is your call.</p></div></div>
       </div>
       <button type="button" class="btn btn-red js-to-form">🚨 Get My Free Inspection and Estimate</button>
     </div>
@@ -340,7 +345,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="svc">
       <button type="button" class="svc-card js-to-form" data-issue="Old or worn out roof" data-detail="Roof replacement"><span class="ic">🏠</span><h3>Roof Replacement</h3><p>Curling, cracked or 20 year old shingles? We tear off down to the deck and build a roof made for Illinois winters.</p><ul><li>Asphalt shingle installation</li><li>Metal roofing</li><li>Flat roof repair and replacement</li></ul><span class="more">Get a free estimate →</span></button>
       <button type="button" class="svc-card js-to-form" data-issue="Roof leak or water stains" data-detail="Roof leak repair"><span class="ic">💧</span><h3>Roof Leak Repair</h3><p>Water stain on the ceiling? We trace the leak to its true source, not just where it drips, and fix it right.</p><ul><li>Roof leak detection</li><li>Flashing and chimney leak repair</li><li>Missing shingles and ice dam damage repair</li></ul><span class="more">Stop my leak →</span></button>
-      <button type="button" class="svc-card js-to-form" data-issue="Hail or storm damage" data-detail="Hail and storm damage inspection"><span class="ic">🌩️</span><h3>Hail and Storm Damage Inspection</h3><p>After hail or high wind, we document every hit so your insurance adjuster sees exactly what we see.</p><ul><li>Hail damage roof inspection</li><li>Wind damage assessment</li><li>Storm damage roof repair and claim help</li></ul><span class="more">Check my storm damage →</span></button>
+      <button type="button" class="svc-card js-to-form" data-issue="Hail or storm damage" data-detail="Hail and storm damage inspection"><span class="ic">🌩️</span><h3>Hail and Storm Damage Inspection</h3><p>After hail or high wind, we document every hit with clear photos so you know exactly what was damaged.</p><ul><li>Hail damage roof inspection</li><li>Wind damage assessment</li><li>Storm damage roof repair</li></ul><span class="more">Check my storm damage →</span></button>
       <button type="button" class="svc-card js-to-form" data-issue="Siding, gutters or soffit" data-detail="Seamless gutter installation"><span class="ic">🌧️</span><h3>Seamless Gutter Installation</h3><p>Overflowing or pulling away from the fascia? Water at the foundation costs far more than new gutters do.</p><ul><li>Seamless gutter installation and replacement</li><li>Gutter guards</li><li>Downspout repair</li></ul><span class="more">Get a free estimate →</span></button>
       <button type="button" class="svc-card js-to-form" data-issue="Siding, gutters or soffit" data-detail="Siding replacement"><span class="ic">🧱</span><h3>Siding Replacement</h3><p>Hail dented, faded or loose siding replaced with material that holds up for decades.</p><ul><li>Vinyl siding replacement</li><li>Fiber cement siding installation</li><li>Storm damaged siding repair</li></ul><span class="more">Get a free estimate →</span></button>
       <button type="button" class="svc-card js-to-form" data-issue="Siding, gutters or soffit" data-detail="Soffit and fascia repair"><span class="ic">🪵</span><h3>Soffit and Fascia Repair</h3><p>Rotted fascia and broken soffit let in water, cold air and critters. We replace it and seal it up tight.</p><ul><li>Fascia and soffit repair</li><li>Drip edge and trim</li><li>Attic ventilation</li></ul><span class="more">Get a free estimate →</span></button>
