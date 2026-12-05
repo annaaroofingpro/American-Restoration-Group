@@ -31,7 +31,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <style>
 :root{
   --navy:#1D2C59;--navy-deep:#141F42;--navy-2:#26386F;
@@ -572,6 +571,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 .pdfm-close{min-height:48px;margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:16px}
 .pdfm-close:hover{background:var(--red-dark)}
 .pdfm-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;background:#E9ECF3;padding:16px;-webkit-overflow-scrolling:touch}
+.pdfm-body img.pg{aspect-ratio:720/932;object-fit:contain}
 .pdfm-body img,.pdfm-body canvas,.pdfm-body .ph{display:block;height:auto;width:100%;max-width:820px;margin:0 auto 14px;background:#fff;box-shadow:0 4px 14px rgba(29,44,89,.15);border-radius:4px}
 .pdfm-body .ph{aspect-ratio:612/792}
 .pdfm-load{text-align:center;color:var(--navy);font-weight:700;padding:16px 10px 40px}
@@ -609,9 +609,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script>
 {
-  const PDF_URL = '/argi-sample-inspection-report.pdf';
-  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-  const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   const WEBHOOK = 'https://services.leadconnectorhq.com/hooks/laY2BqMmxdolNn0OjVSJ/webhook-trigger/b8ff04b2-df10-4d8b-a1fa-169f0af1679b';
   const dl = (ev, extra) => { window.dataLayer = window.dataLayer || []; window.dataLayer.push(Object.assign({event: ev}, extra || {})); };
   const $ = (s, r) => (r || document).querySelector(s);
@@ -665,75 +662,60 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   $('#rvPrev').addEventListener('click', () => tr.scrollBy({left: -step(), behavior: 'smooth'}));
   $('#rvNext').addEventListener('click', () => tr.scrollBy({left: step(), behavior: 'smooth'}));
 
-  /* ---------- PDF preview modal (PDF.js, lazy) ---------- */
+  /* ---------- Sample report viewer: pre rendered page images, loaded in small bundles ---------- */
   const modal = $('#pdfModal'), body = $('#pdfBody'), load = $('#pdfLoad');
-  let pdfDoc = null, started = false, lastFocus = null, jumpTo = 1, io = null;
+  const PAGES = 80, PW = 720, PH = 932;
+  const CHUNKS = [[1,4],[5,20],[21,40],[41,60],[61,80]];
+  const chunkOf = n => CHUNKS.findIndex(c => n >= c[0] && n <= c[1]);
+  const chunkP = {};
+  function getChunk(i){
+    if (!chunkP[i]) chunkP[i] = fetch('/sample-pages/c' + (i + 1) + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete chunkP[i]; throw e; });
+    return chunkP[i];
+  }
+  let built = false, lastFocus = null, jumpTo = 1, io = null;
   let lockY = 0;
   function lockScroll(on){
     const b = document.body;
     if (on) { lockY = window.scrollY; b.style.position = 'fixed'; b.style.top = (-lockY) + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.overflow = 'hidden'; }
     else { b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = ''; b.style.overflow = ''; window.scrollTo(0, lockY); }
   }
-  let libP = null;
-  function loadLib(){ if (!libP) libP = loadScript(PDFJS).catch(e => { libP = null; throw e; }); return libP; }
-  /* warm the viewer in the background once the page is idle, so a tap opens fast */
-  let warmed = false;
-  function warm(){
-    if (warmed) return; warmed = true;
-    const c = navigator.connection; if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
-    loadLib().catch(() => {});
-    const l = document.createElement('link'); l.rel = 'prefetch'; l.as = 'script'; l.href = PDFJS_WORKER; l.crossOrigin = 'anonymous'; document.head.appendChild(l);
+  /* preload the small first bundle (4 pages) once the page is idle, so a tap shows real pages at once */
+  window.addEventListener('load', () => {
+    const go = () => { const c = navigator.connection; if (c && c.saveData) return; getChunk(0).catch(() => {}); };
+    if ('requestIdleCallback' in window) requestIdleCallback(go, {timeout: 3000}); else setTimeout(go, 2000);
+  });
+  function fill(i){
+    return getChunk(i).then(data => {
+      for (let n = CHUNKS[i][0]; n <= CHUNKS[i][1]; n++) {
+        const im = body.querySelector('img[data-p="' + n + '"]');
+        if (im && !im.dataset.done && data[n]) { im.src = data[n]; im.dataset.done = '1'; }
+      }
+      if (i + 1 < CHUNKS.length) getChunk(i + 1).catch(() => {});  /* read ahead */
+    }).catch(() => { if (load.isConnected) load.textContent = 'Slow connection. Still loading the report…'; });
   }
-  window.addEventListener('load', () => { const go = () => warm(); if ('requestIdleCallback' in window) requestIdleCallback(go, {timeout: 3500}); else setTimeout(go, 2500); });
-  function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-  function fallback(){ body.innerHTML = '<iframe src="' + PDF_URL + '#view=FitH" title="Sample inspection report"></iframe>'; }
-  async function startPdf(){
-    started = true;
-    try {
-      await loadLib();
-      const lib = window.pdfjsLib;
-      lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
-      const task = lib.getDocument({url: PDF_URL, disableAutoFetch: true, disableStream: true, rangeChunkSize: 131072});
-      task.onProgress = p => { if (p.total) load.textContent = 'Loading the sample report… ' + Math.round(p.loaded / p.total * 100) + '%'; };
-      pdfDoc = await task.promise;
-      load.remove();
-      const q = body.querySelector('.quick'); if (q) q.remove();
-      for (let i = 1; i <= pdfDoc.numPages; i++) { const ph = document.createElement('div'); ph.className = 'ph'; ph.dataset.p = i; body.appendChild(ph); }
-      io = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); render(en.target); } }), {root: body, rootMargin: '600px 0px'});
-      $$('.ph', body).forEach(ph => io.observe(ph));
-      jump();
-    } catch (e) { fallback(); }
-  }
-  async function render(ph){
-    const page = await pdfDoc.getPage(+ph.dataset.p);
-    const w = Math.min(ph.clientWidth || body.clientWidth, 820), base = page.getViewport({scale: 1});
-    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.75 : 2);
-    const vp = page.getViewport({scale: (w / base.width) * dpr});
-    const c = document.createElement('canvas'); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-    await page.render({canvasContext: c.getContext('2d', {alpha: false}), viewport: vp}).promise;
-    page.cleanup();
-    c.toBlob(blob => {
-      const img = new Image(); img.decoding = 'async'; img.alt = 'Sample report page ' + ph.dataset.p; img.dataset.p = ph.dataset.p;
-      img.width = c.width; img.height = c.height;
-      if (blob) { img.src = URL.createObjectURL(blob); } else { img.src = c.toDataURL('image/jpeg', .85); }
-      c.width = c.height = 0;
-      ph.replaceWith(img);
-    }, 'image/jpeg', .85);
+  function build(){
+    built = true;
+    const thumbs = {1: '[data-loc=thumb_cover] img', 9: '[data-loc=thumb_roof] img', 53: '[data-loc=thumb_siding] img'};
+    const frag = document.createDocumentFragment();
+    for (let n = 1; n <= PAGES; n++) {
+      const im = new Image(); im.className = 'pg'; im.dataset.p = n; im.width = PW; im.height = PH; im.decoding = 'async';
+      im.alt = 'Sample inspection report page ' + n;
+      const t = thumbs[n] && $(thumbs[n]); if (t) im.src = t.src;  /* instant low res stand in */
+      frag.appendChild(im);
+    }
+    load.remove();
+    body.appendChild(frag);
+    io = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) fill(chunkOf(+en.target.dataset.p)); }), {root: body, rootMargin: '1200px 0px'});
+    $$('img.pg', body).forEach(im => io.observe(im));
   }
   function jump(){ const el = body.querySelector('[data-p="' + jumpTo + '"]'); if (el) body.scrollTop = el.offsetTop - 8; }
-  function quickPreview(page){
-    if (pdfDoc || body.querySelector('.quick')) return;
-    const pick = {1: '[data-loc=thumb_cover] img', 9: '[data-loc=thumb_roof] img', 53: '[data-loc=thumb_siding] img'}[page] || '[data-loc=thumb_cover] img';
-    const src = $(pick); if (!src) return;
-    const im = new Image(); im.className = 'quick'; im.src = src.src; im.alt = 'Sample report preview'; im.width = 420; im.height = 543;
-    body.insertBefore(im, load);
-    load.textContent = 'Loading the full 80 page report…';
-  }
   function openPdf(loc, page){
     lastFocus = document.activeElement; jumpTo = page || 1;
     modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); lockScroll(true);
-    $('#pdfClose').focus();
-    if (!started) { quickPreview(jumpTo); startPdf(); } else if (pdfDoc) jump();
+    $('#pdfClose').focus({preventScroll: true});
+    if (!built) build();
+    fill(chunkOf(jumpTo));
+    requestAnimationFrame(jump);
     dl('sample_report_view', {sr_location: loc});
   }
   function closePdf(goForm){
@@ -746,7 +728,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   }
   $$('.js-sample').forEach(b => {
     b.addEventListener('click', () => openPdf(b.dataset.loc, +b.dataset.page || 1));
-    ['pointerenter','touchstart','focus'].forEach(ev => b.addEventListener(ev, () => { loadLib().catch(() => {}); }, {once: true, passive: true}));
+    ['pointerenter','touchstart','focus'].forEach(ev => b.addEventListener(ev, () => { getChunk(chunkOf(+b.dataset.page || 1)).catch(() => {}); }, {once: true, passive: true}));
   });
   (function(){ const h = $('.hdr .logo'); $$('[data-copy-logo]').forEach(m => { m.src = h.src; }); })();
   $('#pdfClose').addEventListener('click', () => closePdf());
