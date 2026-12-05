@@ -669,7 +669,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   const chunkOf = n => CHUNKS.findIndex(c => n >= c[0] && n <= c[1]);
   const chunkP = {};
   function getChunk(i){
-    if (!chunkP[i]) chunkP[i] = fetch('/sample-pages/c' + (i + 1) + '.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete chunkP[i]; throw e; });
+    if (!chunkP[i]) chunkP[i] = fetch('/sample-pages/c' + (i + 1) + '.dat').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete chunkP[i]; throw e; });
     return chunkP[i];
   }
   let built = false, lastFocus = null, jumpTo = 1, io = null;
